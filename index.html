@@ -1,39 +1,391 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>CloudRP — подключение</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Z-BLOCK RP — подключение</title>
+<link rel="icon" type="image/png" href="mark.png">
 <style>
-:root{--red:#ef4a4a;--text:#f5f7fa;--muted:#adb1bb;--track:rgba(255,255,255,.15)}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#08090b;color:var(--text);font-family:"Segoe UI",Arial,sans-serif}body{min-height:100vh;display:flex;flex-direction:column;position:relative;isolation:isolate}body:before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;background:url("background.jpg?v=20261103-visible") center/cover no-repeat;z-index:0;pointer-events:none}body:after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(4,5,7,.58);z-index:0;pointer-events:none}main,footer{position:relative;z-index:1}
-main{flex:1;display:flex;align-items:center;justify-content:center;padding:64px 24px 32px;min-height:440px}.center{width:560px;max-width:100%;text-align:center}.mark{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border:1px solid var(--red);color:var(--red);font-size:20px;font-weight:700;letter-spacing:.1em;padding-left:.1em}h1{font-size:48px;line-height:1.1;letter-spacing:-.04em;text-transform:uppercase;margin:24px 0 12px;font-weight:700}.status{font-size:14px;line-height:1.5;color:var(--muted);margin:0;min-height:21px;overflow-wrap:anywhere}
-.progress{height:4px;background:var(--track);margin:26px 0 16px;overflow:hidden}.fill{height:100%;width:0;background:var(--red);transition:width .3s ease}.progress.waiting .fill{width:22%;animation:waiting 2.4s ease-in-out infinite}@keyframes waiting{0%,100%{transform:translateX(-110%)}50%{transform:translateX(460%)}}.file{font-size:12px;line-height:1.5;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px;margin:0}
-.music{margin:27px auto 0;display:flex;flex-direction:column;align-items:center;gap:14px}.track-name{display:flex;align-items:center;gap:10px;font-size:13px;color:#c4c6cc}.dot{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0}.controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}button{font:inherit;font-size:12px;min-height:36px;padding:8px 12px;border:1px solid rgba(255,255,255,.16);border-radius:4px;color:var(--text);background:#141518;cursor:pointer}button:hover{background:#24262b}button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:4px}.sound{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}input{width:96px;max-width:25vw;accent-color:var(--red);cursor:pointer}output{min-width:32px;text-align:left;font-variant-numeric:tabular-nums}.audio-hint{color:var(--muted);font-size:12px;line-height:1.4;min-height:17px;margin:0}
-footer{padding:16px 28px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;color:#9c9fa9;font-size:11px;letter-spacing:.09em;text-transform:uppercase}.server-name{overflow-wrap:anywhere}.meta{display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:560px){main{padding:40px 22px 20px}h1{font-size:38px}footer{flex-direction:column;text-align:center;padding:14px 20px 20px}.meta{justify-content:center}.controls{gap:8px}button{min-height:40px}}@media(prefers-reduced-motion:reduce){.fill{transition:none}.progress.waiting .fill{animation:none;width:28%}}
-</style></head>
-<body><main><section class="center" aria-label="Подключение к серверу"><div class="mark" aria-hidden="true">CR</div><h1>CloudRP</h1><p class="status" id="status" aria-live="polite">Подключаемся к серверу…</p><div class="progress waiting" id="progress" role="progressbar" aria-label="Загрузка серверных файлов" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="fill"></div></div><p class="file" id="file">Подготавливаем игровой контент</p>
-<div class="music"><div class="track-name"><span class="dot" aria-hidden="true"></span><span>Nirvana — Come As You Are</span></div><div class="controls"><button type="button" id="play">Включить</button><button type="button" id="mute" aria-pressed="false">Без звука</button><label class="sound"><span class="sr-only">Громкость музыки</span><input id="volume" type="range" min="0" max="100" step="1" value="15" aria-label="Громкость музыки"><output for="volume" id="volume-label">15%</output></label></div><p class="audio-hint" id="audio-hint" aria-live="polite"></p></div></section></main>
-<footer><span class="server-name" id="server-name">CLOUDRP | NETWORK</span><div class="meta"><span id="map">Ожидаем карту</span><span id="count">Подключение</span></div></footer><audio id="audio" src="music.mp3?v=20261103" preload="metadata" loop></audio>
+@font-face{font-family:Russo;src:url("russo-one.ttf") format("truetype");font-weight:400;font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#100d12;color:#fff5ed}
+body{overflow:hidden;font-family:"Segoe UI",Arial,sans-serif;line-height:1.35}
+/* Keep the lettering on the supplied artwork intact on narrow and panoramic screens. */
+.sky,.poster,.grain{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none}
+.sky{background:#100e18}
+.poster{background:url("boulevard.jpg") center center / cover no-repeat}
+.grain{background:linear-gradient(180deg,rgba(7,6,15,.78),rgba(7,6,15,.2) 13%,transparent 25%,transparent 64%,rgba(6,5,14,.44) 80%,rgba(6,5,14,.89)),radial-gradient(ellipse 80% 40% at 8% 101%,#090812 3%,rgba(10,7,16,.84) 46%,transparent 90%)}
+main{position:relative;width:91%;height:100%;margin:0 auto;max-width:208vh;display:flex;align-items:flex-start;justify-content:space-between;padding:5.2vh 0}
+header,.identity,.map-line,.summary,.details,.player,#tip,.artist,.bars,h1,.slashes{display:flex;align-items:center}
+header{white-space:nowrap;font-size:14px;font-size:clamp(12px,.98vw,20px)}
+.identity{min-width:0}
+header{height:3.25em;max-width:51%;text-shadow:0 2px 8px #000}
+.z{width:2.35em;height:1.75em;filter:brightness(1.55);object-fit:contain;margin-right:.68em}
+#server{font:400 1.24em/1 Russo,Arial,sans-serif;letter-spacing:.02em;transform:skewX(-8deg);padding-right:.08em}
+#region{margin-left:.67em;color:#ff648d;font-weight:800;letter-spacing:.035em}
+#region:empty{display:none}
+.map-line{border-left:1px solid rgba(255,225,230,.27);padding-left:1.35em;margin-left:1.35em;color:#dcced0;min-width:0;max-width:54%;font-weight:500}
+svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.map-line svg{margin-right:.48em;color:#ff648d}
+#map,#server,#file,#status{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.load{position:absolute;left:0;bottom:5.3vh;width:57%;max-width:106vh;text-shadow:0 1px 6px #06030d}
+.summary{align-items:center;line-height:1.2;min-height:1.9em;font-size:16px;font-size:clamp(14px,1.05vw,24px)}
+h1{flex:none;margin:0;font:400 1.7em/1 Russo,Arial,sans-serif;letter-spacing:.01em;transform:skewX(-9deg);text-transform:uppercase}
+#status{margin-left:1.3em;padding-left:1.3em;border-left:1px solid #ffffff70;color:#efe8ec;font-weight:500}
+#percent{margin-left:auto;padding-left:.5em;color:#ff668e;font:400 1.65em/1 Russo,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.slashes{margin-left:.19em;transform:skewX(-13deg)}
+.slashes i{width:.123em;height:.725em;background:#ff386b;margin-right:.058em}
+.slashes i{animation:glint 3s ease-in-out infinite}
+.slashes i+i{background:#df275a;animation-delay:.14s}.slashes i+i+i{background:#a91d51;animation-delay:.28s}
+@keyframes glint{0%,26%,100%{opacity:1}13%{opacity:.46}}
+.track{position:relative;width:100%;margin:1.45vh 0;height:7px;height:clamp(5px,.8vh,10px);background:rgba(255,230,232,.14);transform:skew(-17deg);overflow:hidden}
+#fill{position:relative;height:100%;width:0;background:linear-gradient(95deg,#ec1661,#ff417c 64%,#ff976d);transition:width 300ms cubic-bezier(.2,0,0,1)}
+#fill:after{content:"";position:absolute;top:0;bottom:0;right:0;width:4px;background:#ffe2ce;box-shadow:0 0 12px #fff}
+.track:not(.waiting) #fill:before{content:"";position:absolute;left:0;top:0;height:100%;width:42%;background:linear-gradient(90deg,transparent,rgba(255,246,222,.25),transparent);animation:sheen 3s ease-in-out infinite}
+#fill{overflow:hidden}
+@keyframes sheen{0%{transform:translateX(-100%)}70%,100%{transform:translateX(245%)}}
+.waiting #fill{width:36%;animation:scan 2.3s ease-in-out infinite alternate}
+@keyframes scan{from{transform:translateX(-70%)}to{transform:translateX(245%)}}
+.details{justify-content:space-between;font-size:14px;font-size:clamp(12px,.9vw,20px);min-height:1.5em;color:#eacfd9}
+#file{direction:rtl;text-align:left;unicode-bidi:isolate}
+#count{flex:none;margin-left:1em;font-variant-numeric:tabular-nums}
+#tip{margin-top:2.25vh;color:#e2d6d9;min-height:2.25em;font-size:15px;font-size:clamp(13px,1vw,22px);transition:opacity 180ms ease-out,transform 180ms ease-out}
+#tip.fade{opacity:0;transform:translateY(-4px)}
+kbd{flex:none;display:inline-block;min-width:2.65em;text-align:center;border-radius:5px;padding:.48em .64em;border:1px solid rgba(255,228,232,.34);box-shadow:0 2px 0 rgba(255,228,232,.22);background:rgba(255,241,243,.06);font:400 .95em/1 Russo,Arial,sans-serif;color:#fff3ee;margin-right:1em}
+.player{align-self:flex-start;position:relative;max-width:100%;font-size:16px;font-size:clamp(14px,1vw,23px)}
+button{padding:0;cursor:pointer;font:inherit;position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0;min-width:44px;min-height:44px;border:none;background:transparent;color:#fff2ed;transition:transform 120ms cubic-bezier(.2,0,0,1),color 140ms ease,background-color 140ms ease}
+#play{width:3.05em;height:3.05em;border-radius:50%;background:rgba(255,239,239,.065);border:1px solid rgba(255,235,239,.46)}
+#play svg{position:absolute;fill:currentColor;stroke:none;width:1.25em;height:1.25em}
+#play svg,.waves,.cross{transition:opacity .3s cubic-bezier(.2,0,0,1),transform .3s cubic-bezier(.2,0,0,1),filter .3s cubic-bezier(.2,0,0,1);transform-origin:center}
+.pause-icon,.cross,.playing .play-icon,.muted .waves{opacity:0;transform:scale(.25);filter:blur(4px)}
+.playing .pause-icon,.muted .cross{opacity:1;transform:scale(1);filter:blur(0)}
+#play:hover{background-color:#d62740;border-color:#fb5161}button:hover{color:#ff646c}#play:hover{color:white}
+button:active{transform:scale(.96)}
+button:focus,input:focus{outline:2px solid #ff8388;outline-offset:3px}
+button:focus:not(:focus-visible),input:focus:not(:focus-visible){outline:none}
+.song{margin:0 1.45em 0 1em;white-space:nowrap;min-width:0}
+.song strong{display:block;font-size:.97em;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+.artist{font-size:.85em;color:#c6b6c0;margin-top:.2em}
+.bars{margin-left:.67em;height:1em}
+.bars i{background:#ff5482;width:2px;height:.25em;margin-right:2px}
+.playing:not(.muted) i{animation:meter .54s ease-in-out alternate infinite}
+.playing i:nth-child(2){animation-delay:-.3s}.playing i:nth-child(3){animation-delay:-.6s}.playing i:nth-child(4){animation-delay:-.18s}.playing i:nth-child(5){animation-delay:-.44s}
+@keyframes meter{to{transform:scaleY(3.8)}}
+#volume{cursor:pointer;-webkit-appearance:none;appearance:none;background:transparent;height:44px;width:7vw;max-width:8em;min-width:52px;margin:0 .8em 0 .18em;padding:0}
+#volume::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:#564750;background:linear-gradient(to right,#ff426f 0%,#ff426f var(--vol,15%),#564750 var(--vol,15%),#564750 100%)}
+#volume::-webkit-slider-thumb{-webkit-appearance:none;background:#ffece8;width:12px;height:12px;margin-top:-4px;border-radius:50%}
+#volume::-moz-range-track{height:4px;background:#564750}#volume::-moz-range-progress{background:#ff426f;height:4px}
+#level{font-variant-numeric:tabular-nums;color:#e8dbe1;font-size:.82em;width:3em}
+#audio-message{position:absolute;bottom:-1.8em;left:0;font-size:.78em;color:#e6c2cc;white-space:nowrap}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+header,.load,.player{animation:enter .5s cubic-bezier(.2,0,0,1) backwards}
+.load{animation-delay:.1s}.player{animation-delay:.2s}
+.player{text-shadow:0 1px 6px #000}
+@media(min-aspect-ratio:2/1),(max-aspect-ratio:6/5){
+ .sky{background:#130e1b url("boulevard.jpg") center/cover no-repeat;filter:blur(22px) brightness(.65);transform:scale(1.12)}
+ .poster{width:193vh;max-width:100%;margin:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+}
+@media(min-aspect-ratio:2/1){
+ .sky{background:#100a15;transform:none;filter:none;overflow:hidden}
+ .sky:before,.sky:after{content:"";position:absolute;top:-5%;bottom:-5%;width:50%;background:url("boulevard.jpg") no-repeat left center/390% 100%;filter:blur(20px) brightness(.51)}
+ .sky:after{right:0;background-position:right center}
+ .sky:before{left:0}
+}
+@media(max-aspect-ratio:3/2){
+ .load{width:67%}
+}
+@media(max-width:1100px){
+ .load{width:67%}header{font-size:12px}.map-line{padding-left:.9em;margin-left:.9em}
+ .song{margin-right:.75em}#volume{width:6vw}
+}
+@media(max-width:850px){
+ .load{width:75%}header{display:block;max-width:43%}.z{display:none}
+ .map-line{padding:0;margin:.55em 0 0;border:0;max-width:100%}
+ .song{margin-right:0}.player{font-size:13px}
+}
+@media(max-aspect-ratio:6/5){
+ .poster{height:76vw;width:100%;margin:0;top:44%;transform:translateY(-50%);-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 82%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 82%,transparent)}
+ .grain{background:linear-gradient(180deg,#090611c4,transparent 24%,transparent 62%,#090611de 88%,#090611)}
+ .load{width:100%;bottom:6vh}
+}
+@media(max-width:670px){
+ .player{font-size:12px}
+ #level{display:none}.song{margin-left:.7em}#volume{min-width:36px;width:7vw}
+ #status{padding-left:.8em;margin-left:.8em}
+ .load{width:82%}
+}
+@media(max-width:560px) and (orientation:portrait){
+ main{display:block;padding-top:4.5vh;width:89%}
+ header{display:flex;justify-content:space-between;width:100%;max-width:none;height:2em}
+ .map-line{margin:0;max-width:51%}
+ .player{margin-top:2.6vh;width:100%;font-size:13px}
+ .song{flex:1}#volume{width:16vw}
+ .poster{height:84vw;top:46%}
+ .load{width:100%}
+ .summary{flex-wrap:wrap;font-size:13px}
+ #status{order:3;flex:0 0 100%;border:0;padding:0;margin:.9em 0 0}
+ #level{display:block}
+}
+@media(max-width:365px){
+ #level,#region{display:none}header{font-size:11px}.player{margin-top:1vh}
+ .load{bottom:3.8vh}.summary{font-size:12px}#tip{font-size:12px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ main{padding-top:4vh}.load{bottom:4vh}.summary{font-size:12px}.details{font-size:11px}
+ #tip{min-height:2em;font-size:12px;margin-top:1.6vh}
+ .track{margin:1.3vh 0;height:4px}
+ .grain{background:linear-gradient(180deg,rgba(5,3,10,.84),transparent 27%,transparent 57%,rgba(5,3,10,.82) 81%,#070711)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important}
+ .track:not(.waiting) #fill:before{display:none}
+ .waiting #fill{width:100%;background:repeating-linear-gradient(115deg,#892839,#892839 8px,#4d232f 8px,#4d232f 16px)}
+ .waiting #fill:after{display:none}
+}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<div class="poster" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<main>
+  <header>
+    <div class="identity">
+      <img class="z" src="mark.png" alt="">
+      <strong id="server">Z-BLOCK RP</strong>
+      <span id="region">RU #1</span>
+    </div>
+    <div class="map-line">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+      <span id="map">rp_bangclaw_zblock</span>
+    </div>
+  </header>
+  <section class="load" aria-label="Подключение к серверу">
+    <div class="summary">
+      <h1><span id="heading">Загрузка</span><span class="slashes" aria-hidden="true"><i></i><i></i><i></i></span></h1>
+      <span id="status" role="status">Подключаемся к серверу</span>
+      <strong id="percent"></strong>
+    </div>
+    <div id="progress" class="track waiting" role="progressbar" aria-label="Ход загрузки" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+    <div class="details"><span id="file"></span><span id="count"></span></div>
+    <div id="tip"><kbd id="key">F4</kbd><span id="hint">Выберите работу во вкладке «Профессии».</span></div>
+  </section>
+  <section class="player" aria-label="Фоновая музыка">
+    <button id="play" type="button" aria-label="Включить музыку">
+      <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8a1 1 0 0 1 1.5-.87l12 7.2a1 1 0 0 1 0 1.74l-12 7.2a1 1 0 0 1-1.5-.87Z"/></svg>
+      <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+    </button>
+    <div class="song">
+      <strong>Come As You Are</strong>
+      <div class="artist">Nirvana<span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+    </div>
+    <button id="mute" type="button" aria-label="Без звука" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3z"/>
+        <path class="waves" d="M15.5 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+        <path class="cross" d="m16 10 5 5m0-5-5 5"/>
+      </svg>
+    </button>
+    <input id="volume" type="range" min="0" max="100" value="15" aria-label="Громкость музыки">
+    <output id="level" for="volume">15%</output>
+    <span id="audio-message" role="status"></span>
+  </section>
+</main>
+<audio id="audio" src="music.mp3?v=20261103" preload="metadata" loop></audio>
 <script>
-(function(){
-"use strict";
-var byId=function(id){return document.getElementById(id);};
-var audio=byId("audio"),play=byId("play"),mute=byId("mute"),slider=byId("volume"),level=byId("volume-label"),hint=byId("audio-hint");
-var pref={volume:15,muted:false},userPaused=false,masterVolume=1;
-try{var saved=JSON.parse(localStorage.getItem("cloudrp.loading.audio.v1"));if(saved&&typeof saved.volume==="number"&&isFinite(saved.volume))pref.volume=Math.max(0,Math.min(100,saved.volume));if(saved&&typeof saved.muted==="boolean")pref.muted=saved.muted;}catch(e){}
-function save(){try{localStorage.setItem("cloudrp.loading.audio.v1",JSON.stringify(pref));}catch(e){}}
-function renderAudio(){audio.volume=pref.volume/100*masterVolume;audio.muted=pref.muted;slider.value=pref.volume;level.textContent=pref.volume+"%";mute.textContent=pref.muted?"Включить звук":"Без звука";mute.setAttribute("aria-pressed",String(pref.muted));play.textContent=audio.paused?"Включить":"Пауза";}
-function start(){if(userPaused)return;try{var p=audio.play();if(p&&p.catch)p.catch(function(){hint.textContent="Нажмите «Включить», чтобы запустить музыку";renderAudio();});}catch(e){hint.textContent="Нажмите «Включить», чтобы запустить музыку";}}
-play.addEventListener("click",function(){if(audio.paused){userPaused=false;start();}else{userPaused=true;audio.pause();}renderAudio();});mute.addEventListener("click",function(){pref.muted=!pref.muted;renderAudio();save();});slider.addEventListener("input",function(){pref.volume=Number(slider.value);renderAudio();save();});audio.addEventListener("play",function(){hint.textContent="";renderAudio();});audio.addEventListener("pause",renderAudio);audio.addEventListener("error",function(){hint.textContent="Музыка недоступна. Подключение к серверу продолжается.";});renderAudio();start();
-var total=null,needed=null,percent=null;
-function clean(value,fallback){var text=String(value==null?"":value).trim();return text||fallback;}
-function updateProgress(value){if(!isFinite(value))return;percent=Math.max(0,Math.min(100,value));byId("progress").classList.remove("waiting");byId("fill").style.width=percent+"%";byId("progress").setAttribute("aria-valuenow",String(Math.round(percent)));}
-function files(){if(total===null||needed===null||total<=0){byId("count").textContent="Подготовка файлов";return;}var done=Math.max(0,Math.min(total,total-needed));byId("count").textContent=done+" / "+total+" файлов";updateProgress(done/total*100);}
-window.GameDetails=function(serverName,serverURL,mapName,maxPlayers,steamID,gameMode,volume){byId("server-name").textContent=clean(serverName,"CLOUDRP | NETWORK");byId("map").textContent=clean(mapName,"Ожидаем карту");if(typeof volume==="number"&&isFinite(volume))masterVolume=Math.max(0,Math.min(1,volume));renderAudio();start();};
-window.SetFilesTotal=function(value){var n=Number(value);if(!isFinite(n)||n<0)return;total=Math.floor(n);files();};window.SetFilesNeeded=function(value){var n=Number(value);if(!isFinite(n)||n<0)return;needed=Math.floor(n);files();};window.DownloadingFile=function(name){byId("file").textContent=clean(name,"Серверные файлы");byId("status").textContent="Загружаем контент сервера…";};
-var translations=[[/fully connected/i,"Добро пожаловать в CloudRP"],[/connection failed|timed out/i,"Соединение с сервером прервано"],[/workshop complete/i,"Контент мастерской загружен"],[/retrieving server info/i,"Получаем информацию о сервере…"],[/sending client info|client info sent/i,"Отправляем данные игрока…"],[/receiving client info/i,"Получаем данные игрока…"],[/connecting to server/i,"Подключаемся к серверу…"],[/connected to server/i,"Соединение установлено"],[/downloading/i,"Загружаем серверные файлы…"],[/extracting/i,"Распаковываем игровые файлы…"],[/starting lua/i,"Запускаем игровые системы…"],[/mounting/i,"Подключаем контент…"],[/loading resources/i,"Загружаем ресурсы…"],[/parsing game info/i,"Подготавливаем игровой режим…"],[/authenticating/i,"Проверяем Steam-аккаунт…"]];
-window.SetStatusChanged=function(value){var text=clean(value,"Подключаемся к серверу…");for(var i=0;i<translations.length;i++){if(translations[i][0].test(text)){text=translations[i][1];break;}}byId("status").textContent=text;if(/fully connected/i.test(String(value))){updateProgress(100);userPaused=true;audio.pause();}};window.LoadingProgressChanged=function(value){var n=Number(value);if(isFinite(n))updateProgress(n>=0&&n<=1?n*100:n);};
-if(/[?&]demo=1(?:&|$)/.test(location.search)){window.GameDetails("CLOUDRP | NETWORK","","rp_rusclaw_cloudrp",55,"","Z-City Roleplay",1);window.SetFilesTotal(184);window.SetFilesNeeded(59);window.DownloadingFile("materials/cloudrp/interface/player_status.png");}
-})();
-</script></body></html>
+(function () {
+  "use strict";
+  function el(id) { return document.getElementById(id); }
+  function clean(s) { return String(s == null ? "" : s).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, "").trim(); }
+  function clamp(n, max) { return Math.max(0, Math.min(n, max)); }
+  function number(x) { return (typeof x === "number" || typeof x === "string") && clean(x) !== "" && isFinite(Number(x)) && Number(x) >= 0; }
+  var audio = el("audio"), play = el("play"), slider = el("volume"), mute = el("mute");
+  var player = play.parentNode, message = el("audio-message");
+  var settingsKey = "cloudrp.loading.audio.v1", volume = 15, muted = false, master = 1, paused = false;
+  var done = false, failed = false, unavailable = false;
+  try {
+    var saved = JSON.parse(localStorage.getItem(settingsKey));
+    if (saved && number(saved.volume)) volume = Math.round(clamp(saved.volume, 100));
+    if (saved) muted = saved.muted === true;
+  } catch (e) {}
+  function save() {
+    try { localStorage.setItem(settingsKey, JSON.stringify({ volume: volume, muted: muted })); } catch (e) {}
+  }
+  function controls() {
+    var silent = muted || volume === 0 || master === 0;
+    audio.volume = volume / 100 * master;
+    audio.muted = muted;
+    slider.value = volume;
+    slider.style.setProperty("--vol", volume + "%");
+    el("level").textContent = (silent ? 0 : volume) + "%";
+    player.classList.toggle("playing", !audio.paused && !unavailable);
+    player.classList.toggle("muted", silent);
+    mute.setAttribute("aria-pressed", String(silent));
+    mute.title = silent ? "Включить звук" : "Выключить звук";
+    play.title = audio.paused ? "Включить музыку" : "Пауза";
+    play.setAttribute("aria-label", play.title);
+    message.textContent = unavailable ? "Музыка недоступна" : master === 0 ? "Музыка отключена в настройках игры" : "";
+  }
+  function start() {
+    if (paused || done || failed || unavailable || !audio.paused || master === 0) return;
+    try {
+      var result = audio.play();
+      if (result && result.catch) result.catch(controls);
+    } catch (e) { controls(); }
+  }
+  audio.addEventListener("playing", controls);
+  audio.addEventListener("pause", controls);
+  audio.addEventListener("error", function () { unavailable = true; controls(); });
+  play.addEventListener("click", function () {
+    if (audio.paused) {
+      if (unavailable) { unavailable = false; audio.load(); }
+      paused = false;
+      start();
+    } else {
+      paused = true;
+      audio.pause();
+    }
+    controls();
+  });
+  mute.addEventListener("click", function () {
+    muted = !(muted || volume === 0);
+    if (volume === 0) volume = 15;
+    controls(); save();
+    if (!muted) start();
+  });
+  slider.addEventListener("input", function () {
+    volume = Number(slider.value); muted = false;
+    controls(); save();
+    if (volume > 0) start();
+  });
+  if (audio.error) unavailable = true;
+  controls();
+  // GameDetails supplies the player's music setting once the page is ready.
+  setTimeout(start, 1200);
 
+  var total = null, needed = null, reported = false;
+  var track = el("progress"), file = el("file"), count = el("count"), status = el("status");
+  function progress(value) {
+    var known = value !== null;
+    track.classList.toggle("waiting", !known);
+    if (!known) {
+      track.removeAttribute("aria-valuenow");
+      el("fill").style.width = "";
+      el("percent").textContent = "";
+      return;
+    }
+    value = clamp(value, 100);
+    var percent = Math.floor(value);
+    el("fill").style.width = value + "%";
+    el("percent").textContent = percent + "%";
+    track.setAttribute("aria-valuenow", percent);
+  }
+  function updateFiles() {
+    if (done || failed) return;
+    if (total === null || !total || needed === null || needed > total) {
+      count.textContent = "";
+      if (!reported) progress(null);
+      return;
+    }
+    var loaded = total - needed;
+    count.textContent = loaded + " / " + total;
+    if (!reported) progress(loaded / total * 100);
+  }
+  window.GameDetails = function (name, url, map, max, steam, mode, music) {
+    var parts = (clean(name) || "Z-BLOCK RP | RU | #1").split(/\s*\|\s*/);
+    el("server").textContent = parts.shift();
+    el("region").textContent = parts.join(" ");
+    el("map").textContent = clean(map) || "rp_bangclaw_zblock";
+    if (number(music)) master = clamp(Number(music), 1);
+    controls();
+    if (master === 0) audio.pause(); else start();
+  };
+  window.SetFilesTotal = function (n) { if (number(n)) { total = Math.floor(n); updateFiles(); } };
+  window.SetFilesNeeded = function (n) { if (number(n)) { needed = Math.floor(n); updateFiles(); } };
+  window.DownloadingFile = function (name) {
+    if (done || failed) return;
+    var path = clean(name).replace(/\\/g, "/");
+    status.textContent = /\.(?:gma|vpk)$/i.test(path) ? "Дополнения" : "Файлы сервера";
+    file.textContent = path ? "\u202A" + path + "\u202C" : "";
+  };
+  window.LoadingProgressChanged = function (value) {
+    if (done || failed || !number(value)) return;
+    reported = true;
+    var n = Number(value);
+    progress(n <= 1 ? n * 100 : n);
+  };
+  var stages = [
+    [/workshop complete/i, "Контент мастерской загружен"],
+    [/retrieving server info/i, "Получаем данные сервера"],
+    [/sending client info|client info sent/i, "Отправляем данные игрока"],
+    [/receiving client info/i, "Получаем данные игрока"],
+    [/connecting to server/i, "Подключаемся к серверу"],
+    [/connected to server/i, "Соединение установлено"],
+    [/downloading/i, "Файлы сервера"],
+    [/extracting/i, "Распаковываем файлы"],
+    [/starting lua/i, "Запускаем игровые системы"],
+    [/mounting/i, "Подключаем контент"],
+    [/loading (?:resources|map)/i, "Загружаем ресурсы"],
+    [/parsing game info/i, "Подготавливаем игровой режим"],
+    [/authenticating/i, "Проверяем аккаунт Steam"],
+    [/workshop/i, "Подключаем дополнения"]
+  ];
+  window.SetStatusChanged = function (raw) {
+    var text = clean(raw), i;
+    if (!text) return;
+    if (/connecting to server/i.test(text) && (done || failed)) {
+      done = failed = reported = false;
+      total = needed = null;
+      track.style.visibility = "";
+      el("heading").textContent = "Загрузка";
+      progress(null);
+      start();
+    }
+    if (done || failed) return;
+    if (/fully connected/i.test(text) || /connection failed|timed out|disconnected/i.test(text)) {
+      done = /fully connected/i.test(text);
+      failed = !done;
+      el("heading").textContent = done ? "Готово" : "Ошибка";
+      status.textContent = done ? "Добро пожаловать в Z-BLOCK RP" : "Соединение прервано";
+      file.textContent = count.textContent = "";
+      if (failed) track.style.visibility = "hidden";
+      progress(done ? 100 : null);
+      audio.pause();
+      return;
+    }
+    if (!/download/i.test(text)) file.textContent = "";
+    for (i = 0; i < stages.length; i++) {
+      if (stages[i][0].test(text)) { text = stages[i][1]; break; }
+    }
+    status.textContent = text;
+  };
+  var tips = [
+    ["F4", "Выберите работу во вкладке «Профессии»."],
+    ["C", "Откройте «Персонаж», чтобы сменить одежду."],
+    ["TAB", "Посмотрите, кто сейчас играет на сервере."],
+    ["C", "В разделе «Персонаж» можно переключить вид."],
+    ["F4", "Загляните в «Как играть» за подсказками."]
+  ];
+  var index = 0, tip = el("tip");
+  if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    setInterval(function () {
+      if (document.hidden || done || failed) return;
+      tip.classList.add("fade");
+      setTimeout(function () {
+        index = (index + 1) % tips.length;
+        el("key").textContent = tips[index][0];
+        el("hint").textContent = tips[index][1];
+        tip.classList.remove("fade");
+      }, 190);
+    }, 8500);
+  }
+  if (/[?&]demo=1(?:&|$)/.test(location.search)) {
+    window.SetFilesTotal(184);
+    window.SetFilesNeeded(58);
+    window.DownloadingFile("materials/zblock/ui/street.png");
+  }
+}());
+</script>
+</body>
+</html>
